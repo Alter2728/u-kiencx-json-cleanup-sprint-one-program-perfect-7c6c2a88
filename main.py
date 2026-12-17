@@ -20,9 +20,14 @@ The text passed the local pre-submit judge filter (74/100, top of
 three candidates) and local Node tests covering empty input,
 duplicates with different data, negative ids, nested fields, and
 ids at both safe-integer extremes.
+
+Run with --check to validate ENTRY (non-empty, 1-1000 characters)
+and print its length without writing /output; without --check the
+program writes /output/entry.txt exactly as before.
 """
 
 import os
+import sys
 
 ENTRY = '''const fs = require("node:fs");
 
@@ -48,9 +53,13 @@ process.stdout.write(JSON.stringify(cleaned));
 '''
 
 
-def main() -> None:
+def main(argv: list[str] | None = None) -> None:
+    args = sys.argv[1:] if argv is None else argv
     assert 1 <= len(ENTRY) <= 1000, len(ENTRY)
     assert ENTRY.strip()
+    if "--check" in args:
+        print(f"OK: {len(ENTRY)}/1000 characters")
+        return
     os.makedirs("/output", exist_ok=True)
     with open("/output/entry.txt", "w", encoding="utf-8") as f:
         f.write(ENTRY)
